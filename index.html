@@ -21,6 +21,7 @@ mark{background:var(--marca);color:inherit;border-radius:2px}
 .topo small{font-size:14px;opacity:.9}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
 .topo p{max-width:60ch}
+.topo .abr{font-size:15px;margin-top:8px;opacity:.95}.topo .abr a{color:#fff}
 #fb{display:flex;gap:8px;margin-top:22px;background:#fff;border-radius:10px;padding:6px}
 #q{flex:1;border:0;background:none;color:#10233b;font-size:clamp(17px,2.4vw,21px);padding:10px 12px;min-height:52px}
 #q::placeholder{color:#5b6b7f}
@@ -40,6 +41,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 <small>Câmara Municipal de Ângulo, Paraná</small>
 <h1>O que você procura nas leis de Ângulo?</h1>
 <p>Escreva o assunto com suas palavras ou o número da lei. A busca olha as ementas e, nas normas já compiladas, também os artigos. Para uma palavra ou frase exata, use aspas: <b>"licença maternidade"</b>.</p>
+<p class="abr">Aqui estão as <b>Leis Municipais</b> e as <b>Resoluções, Decretos Legislativos e Portarias da Câmara</b>. Decretos e portarias da Prefeitura ficam no <a href="https://diario.angulo.pr.gov.br" target="_blank" rel="noopener">Diário Oficial</a>.</p>
 <form id="fb" role="search"><input id="q" type="search" aria-label="Assunto ou número da lei" placeholder="Ex.: lixo, IPTU, 1.223/2020" autocomplete="off"><button>Buscar</button></form>
 <div id="at" aria-label="Buscas comuns"></div>
 <h2>Leis mais procuradas</h2>
@@ -179,7 +181,7 @@ async function inicio(d){
     N=preparar(await(await fetch('normas.json')).json());por=new Map(N.map(n=>[n.id,n]));atalhos();
     const cs={},ct={};N.forEach(n=>{ct[n.t]=(ct[n.t]||0)+1;n.s.forEach(a=>cs[a]=(cs[a]||0)+1)});
     const op=(c,m,z)=>`<option value="">${z}</option>`+Object.keys(c).filter(i=>m[i]).sort((a,b)=>m[a].localeCompare(m[b],'pt')).map(i=>`<option value="${i}">${m[i]} (${mil(c[i])})</option>`).join('');
-    $('s').innerHTML=op(cs,ASSUNTOS,'Todos os temas');$('t').innerHTML=op(ct,TIPOS,'Todos os tipos');
+    $('s').innerHTML=op(cs,ASSUNTOS,'Todos os temas');$('t').innerHTML=op(ct,{...TIPOS,5:'Portaria da Câmara'},'Todos os tipos');
     const an=[...new Set(N.map(n=>n.a))].sort((a,b)=>b-a).map(a=>`<option>${a}</option>`).join('');
     $('de').innerHTML='<option value="">Início</option>'+[...new Set(N.map(n=>n.a))].sort((a,b)=>a-b).map(a=>`<option>${a}</option>`).join('');$('ate').innerHTML='<option value="">Hoje</option>'+an;
     if(d&&d.q!==undefined){for(const i of['s','t','de','ate','ord'])$(i).value=d[i]||'';$('vig').checked=!!d.vig;if(!$('q').value)$('q').value=d.q}
