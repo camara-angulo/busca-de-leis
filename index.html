@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Busca de leis de Ângulo</title>
-<meta name="description" content="Pesquise as leis, resoluções e decretos legislativos de Ângulo, Paraná, por assunto ou número."><base target="_blank">
+<meta name="description" content="Pesquise as leis, resoluções, decretos legislativos e portarias de Ângulo, Paraná, por assunto ou número."><base target="_blank">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1722);--ink:light-dark(#10233b,#e8eef6);--soft:light-dark(#4a5a6e,#aab8c9);--azul:light-dark(#25528c,#1b3f6e);--link:light-dark(#1b4c8a,#8fbcf2);--linha:light-dark(#cfd6de,#2b3a4d);--zona:light-dark(#f1f1f1,#152131);--marca:light-dark(#ffe58a,#6b5600);--rev:light-dark(#a3231b,#ff9d94)}
@@ -28,13 +28,22 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 #at{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #at button{border:1px solid #ffffff80;background:none;color:#fff;border-radius:22px;padding:0 15px;font-size:15px}
 #at button:hover{background:#ffffff22}
+.topo h2{font-size:16px;margin-top:22px}
+#dir{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#dir a{background:#fff;color:#1b3f6e;border-radius:7px;padding:9px 14px;min-height:44px;font-size:15px;font-weight:600;text-decoration:none}
+#dir a:hover{background:#ffe58a}
+#dir button{border:0;background:#f2b705;color:#10233b;border-radius:7px;padding:9px 14px;font-size:15px;font-weight:700;text-align:start}
+#dir button:hover{background:#ffe58a}
+@media(max-width:600px){#dir{display:grid;grid-template-columns:1fr 1fr}#dir a{display:flex;align-items:center;font-size:14.5px;line-height:1.25;padding:8px 12px}}
 </style>
 <header class="topo"><div class="w">
 <small>Câmara Municipal de Ângulo, Paraná</small>
 <h1>O que você procura nas leis de Ângulo?</h1>
-<p>Escreva o assunto com suas palavras ou o número da lei. A busca olha as ementas e, nas normas já compiladas, também os artigos.</p>
+<p>Escreva o assunto com suas palavras ou o número da lei. A busca olha as ementas e, nas normas já compiladas, também os artigos. Para uma palavra ou frase exata, use aspas: <b>"licença maternidade"</b>.</p>
 <form id="fb" role="search"><input id="q" type="search" aria-label="Assunto ou número da lei" placeholder="Ex.: lixo, IPTU, 1.223/2020" autocomplete="off"><button>Buscar</button></form>
 <div id="at" aria-label="Buscas comuns"></div>
+<h2>Leis mais procuradas</h2>
+<nav id="dir" aria-label="Leis mais procuradas"></nav>
 </div></header>
 <style>
 .grade{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;padding-block:28px 48px}
@@ -85,7 +94,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 <section class="serv"><div class="w"><h2>Serviços da Câmara</h2><ul id="sv"></ul></div></section>
 <footer class="pe"><div class="w">
 <p><b>Não encontrou?</b> Ligue (44) 3135-4085 ou escreva para administrativo@angulo.pr.leg.br. Atendimento das 8h às 11h30 e das 13h às 17h30. Rua Orlando Batista da Silveira, 1.</p>
-<p>Esta busca ajuda a localizar normas e não substitui o texto oficial publicado. Os avisos de revogação e alteração vêm das relações cadastradas no SAPL: a falta de aviso não garante que a norma esteja em vigor. Parte das normas antigas só é pesquisada pela ementa, porque o texto ainda não foi compilado. As portarias não estão nesta busca: consulte-as no SAPL. <span id="dt"></span></p>
+<p>Esta busca ajuda a localizar normas e não substitui o texto oficial publicado. Os avisos de revogação e alteração vêm das relações cadastradas no SAPL: a falta de aviso não garante que a norma esteja em vigor. Parte das normas antigas só é pesquisada pela ementa, porque o texto ainda não foi compilado. <span id="dt"></span></p>
 </div></footer>
 <script src="motor.js"></script>
 <script>
@@ -93,7 +102,10 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 const $=i=>document.getElementById(i),B='https://sapl.angulo.pr.leg.br',C='https://www.angulo.pr.leg.br';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const mil=n=>n.toLocaleString('pt-BR'),numero=n=>/^\d+$/.test(n)?mil(+n):n;
-$('at').innerHTML=['IPTU','Código de posturas','Código de obras','Coleta de lixo','Animais','Feira livre','Plano diretor','Servidores','Lei orgânica'].map(x=>`<button type="button">${x}</button>`).join('');
+$('at').innerHTML=['IPTU','Coleta de lixo','Iluminação pública','Animais','Terreno baldio','Dengue','Feira livre','Conselho Tutelar'].map(x=>`<button type="button">${x}</button>`).join('');
+// Atalhos para as leis mais procuradas: [id da norma no SAPL, nome no botão]. Se uma lei for substituída, troque o id aqui.
+const DIRETO=[[1712,"Lei Orgânica"],[2377,"Estatuto dos Servidores"],[1785,"Plano Diretor"],[54,"Código Tributário"],[1791,"Código de Posturas"],[1790,"Código de Obras"],[1786,"Uso e Ocupação do Solo"],[1787,"Parcelamento do Solo"],[723,"Regimento Interno da Câmara"],[2538,"Código de Ética dos Vereadores"],[2376,"Plano de Cargos da Prefeitura"],[2370,"Plano de Cargos da Câmara"],[2375,"Plano de Cargos do Magistério"]];
+const atalhos=()=>{$('dir').innerHTML=DIRETO.map(([i,t])=>{const n=por.get(i);return `<a href="${B}${n&&n.ta?`/ta/${n.ta}/text`:`/norma/${i}`}">${t}</a>`}).join('')+'<button type="button" id="ipam">IPAM: todas as leis</button>'};
 $('sv').innerHTML=[
 ['Ouvidoria e pedido de informação (e-SIC)','Reclamações, sugestões, denúncias e acesso a informações',C+'/transparencia/acesso-a-informacao'],
 ['Carta de Serviços','O que a Câmara oferece e como pedir',C+'/institucional/carta-de-servicos'],
@@ -107,10 +119,17 @@ $('sv').innerHTML=[
 ].map(([a,b,u])=>`<li><a href="${u}">${a}</a><span>${b}</span></li>`).join('');
 if(innerWidth<=760)$('fl').open=false;
 let N=[],por=new Map(),lim=20,carga='';
+atalhos();
 const nome=n=>`${TIPOS[n.t]} nº ${numero(n.n)}/${n.a}`,url=n=>`${B}/norma/${n.id}`;
 const lig=ids=>ids.map(i=>por.get(i)).filter(Boolean).sort((a,b)=>a.d<b.d?1:-1).map(n=>`<a href="${url(n)}">${esc(nome(n))}</a>`);
 const lista=ids=>{const l=lig(ids);return l.slice(0,3).join(', ')+(l.length>3?` e mais ${l.length-3}`:'')};
+let EX=[];
 function realce(t,w){
+  if(EX.length){ // marca só a palavra ou frase exata
+    const ps=[...t.matchAll(/[\p{L}\p{N}]+/gu)],ns=ps.map(p=>norm(p[0])),mk=new Set();
+    for(const x of EX){const k=x.split(' ');for(let i=0;i<=ns.length-k.length;i++)if(k.every((v,j)=>ns[i+j]===v))for(let j=0;j<k.length;j++)mk.add(i+j)}
+    let o='',u=0;ps.forEach((p,i)=>{if(mk.has(i)){o+=esc(t.slice(u,p.index))+`<mark>${esc(p[0])}</mark>`;u=p.index+p[0].length}});return o+esc(t.slice(u))
+  }
   if(!w.length)return esc(t);
   const ks=w.map(raiz).filter(k=>k.length>1);
   return t.split(/([\p{L}\d.]+)/u).map((p,i)=>{if(!(i%2))return esc(p);const x=norm(p);return ks.some(k=>/^\d+$/.test(k)?x===k:k.length>2?x.startsWith(k):x===k)?`<mark>${esc(p)}</mark>`:esc(p)}).join('')
@@ -119,7 +138,8 @@ function realce(t,w){
 function pedaco(t,w){
   if(t.length<=330)return t;
   const ks=w.map(raiz),ps=[...t.matchAll(/[\p{L}\d.]+/gu)];
-  const a=ps.find(m=>{const x=norm(m[0]);return ks.some(k=>k.length>2?x.startsWith(k):x===k)}),c=a?a.index:0;
+  const e0=EX[0]&&EX[0].split(' ');
+  const a=e0?ps.find((m,i)=>e0.every((v,j)=>ps[i+j]&&norm(ps[i+j][0])===v)):ps.find(m=>{const x=norm(m[0]);return ks.some(k=>k.length>2?x.startsWith(k):x===k)}),c=a?a.index:0;
   let i=Math.max(0,c-120);if(i)i=t.indexOf(' ',i)+1;let f=Math.min(t.length,i+320);if(f<t.length)f=t.lastIndexOf(' ',f);
   return(i?'… ':'')+t.slice(i,f)+(f<t.length?' …':'')
 }
@@ -129,9 +149,10 @@ const item=(n,w,k)=>`<li><h3><a href="${url(n)}">${esc(nome(n))}</a></h3><div cl
 const estado=()=>({q:$('q').value,s:$('s').value,t:$('t').value,de:$('de').value,ate:$('ate').value,ord:$('ord').value,vig:$('vig').checked});
 function ver(){
   if(!N.length)return;
-  const e=estado(),r=buscar(N,e.q,{s:+e.s,t:+e.t,de:+e.de,ate:+e.ate,ord:e.ord,vig:e.vig,res:e.res}),k=r.itens.length,q=e.q.trim();
-  $('cont').textContent=k?`${mil(k)} ${k>1?'normas':'norma'}${q?` para “${q}”`:''}`:`Nada encontrado para “${q||'estes filtros'}”`;
-  $('av').textContent=!k?'Tente outra palavra, tire os filtros ou fale com a Câmara pelos contatos no fim da página.':r.parcial?'Nenhuma norma tem todas as palavras. Estas têm parte delas.':q?'':'Mostrando as mais novas primeiro.';
+  const e=estado(),r=buscar(N,e.q,{s:+e.s,t:+e.t,de:+e.de,ate:+e.ate,ord:e.ord,vig:e.vig,res:e.res}),k=r.itens.length,q=e.q.trim();EX=r.exatas||[];
+  $('cont').textContent=k?`${mil(k)} ${k>1?'normas':'norma'}${q?` para ${EX.length?q:`“${q}”`}`:''}`:`Nada encontrado para ${EX.length?q:`“${q||'estes filtros'}”`}`;
+  if(k&&!q&&e.s)$('cont').textContent+=` sobre ${ASSUNTOS[e.s]}`;
+  $('av').textContent=!k&&EX.length?'Com aspas, a busca é exata. Tire as aspas para achar também palavras parecidas.':!k?'Tente outra palavra, tire os filtros ou fale com a Câmara pelos contatos no fim da página.':r.parcial?'Nenhuma norma tem todas as palavras. Estas têm parte delas.':q?'':'Mostrando as mais novas primeiro.';
   if(carga)$('av').textContent+=' '+carga;
   $('res').innerHTML=r.itens.slice(0,lim).map(n=>item(n,r.w,r.trecho.get(n.id))).join('');
   $('mais').hidden=k<=lim;$('mais').textContent=`Mostrar mais (faltam ${mil(k-lim)})`;
@@ -142,6 +163,11 @@ $('fb').addEventListener('submit',e=>{e.preventDefault();novo();$('cont').scroll
 $('at').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;novo()}});
 for(const i of['s','t','de','ate','ord','vig'])$(i).addEventListener('change',novo);
 $('lp').addEventListener('click',()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=false;novo()});
+// Lista de um tema por endereço próprio: .../busca-de-leis/#ipam
+const limpar=()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=false};
+const ipam=()=>{limpar();$('s').value='25';novo();$('cont').scrollIntoView({block:'start'})};
+$('dir').addEventListener('click',e=>{if(e.target.id==='ipam'){try{history.replaceState(null,'','#ipam')}catch(x){}ipam()}});
+addEventListener('hashchange',()=>{if(location.hash==='#ipam')ipam()});
 $('mais').addEventListener('click',()=>{lim+=20;ver()});
 async function textos(){
   try{for(const p of await Promise.all(['textos-1.json','textos-2.json'].map(u=>fetch(u).then(r=>r.json()))))juntarTextos(por,p);carga=''}
@@ -150,14 +176,14 @@ async function textos(){
 }
 async function inicio(d){
   try{
-    N=preparar(await(await fetch('normas.json')).json());por=new Map(N.map(n=>[n.id,n]));
+    N=preparar(await(await fetch('normas.json')).json());por=new Map(N.map(n=>[n.id,n]));atalhos();
     const cs={},ct={};N.forEach(n=>{ct[n.t]=(ct[n.t]||0)+1;n.s.forEach(a=>cs[a]=(cs[a]||0)+1)});
     const op=(c,m,z)=>`<option value="">${z}</option>`+Object.keys(c).filter(i=>m[i]).sort((a,b)=>m[a].localeCompare(m[b],'pt')).map(i=>`<option value="${i}">${m[i]} (${mil(c[i])})</option>`).join('');
     $('s').innerHTML=op(cs,ASSUNTOS,'Todos os temas');$('t').innerHTML=op(ct,TIPOS,'Todos os tipos');
     const an=[...new Set(N.map(n=>n.a))].sort((a,b)=>b-a).map(a=>`<option>${a}</option>`).join('');
     $('de').innerHTML='<option value="">Início</option>'+[...new Set(N.map(n=>n.a))].sort((a,b)=>a-b).map(a=>`<option>${a}</option>`).join('');$('ate').innerHTML='<option value="">Hoje</option>'+an;
     if(d&&d.q!==undefined){for(const i of['s','t','de','ate','ord'])$(i).value=d[i]||'';$('vig').checked=!!d.vig;if(!$('q').value)$('q').value=d.q}
-    carga='Carregando também o texto dos artigos…';ver();textos();
+    carga='Carregando também o texto dos artigos…';ver();if(location.hash==='#ipam')ipam();textos();
   }catch(e){$('cont').textContent='Não foi possível carregar as normas';$('av').textContent='Recarregue a página. Se continuar, use a pesquisa do SAPL em sapl.angulo.pr.leg.br.'}
 }
 fetch('info.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{$('dt').textContent=`Dados do SAPL de ${d.data}.`}).catch(()=>{});

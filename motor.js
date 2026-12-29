@@ -6,7 +6,9 @@ const SINONIMOS={agua:['samae','saneamento','abastecimento'],esgoto:['samae','sa
 const VAZIAS=new Set('a o as os um uma de da do das dos em no na nos nas e ou que qual quais como onde quando quem para pra por com sem sobre se eu meu minha ser tem ter posso pode quero preciso saber existe fala trata lei leis norma normas municipio municipal angulo n numero ano'.split(' '));
 const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/(\d)\.(?=\d{3})/g,'$1').replace(/[^a-z0-9]+/g,' ').trim();
 const raiz=w=>/\d/.test(w)||w.length<4?w:w.replace(/(coes|cao)$/,'c').replace(/ais$/,'a').replace(/(or|er|al)es$/,'$1').replace(/s$/,'');
-function preparar(N){for(const n of N){n.x=' '+norm(n.e)+' ';n.y=' '+norm(TIPOS[n.t]+' '+n.s.map(a=>ASSUNTOS[a]||'').join(' ')+' '+(n.k||''))+' '}return N}
+// Normas do IPAM: as do tema 25 no SAPL e as que citam o instituto ou a previdência na ementa
+const RE_IPAM=/ (ipam|rpps|previdencia|previdenciari[oa]s?) /;
+function preparar(N){for(const n of N){n.x=' '+norm(n.e)+' ';if(RE_IPAM.test(n.x)&&!n.s.includes(25))n.s.push(25);n.y=' '+norm(TIPOS[n.t]+' '+n.s.map(a=>ASSUNTOS[a]||'').join(' ')+' '+(n.k||''))+' '}return N}
 // Textos compilados: T = [[id da norma, [[rótulo, texto], ...]], ...]
 function juntarTextos(por,T){for(const [i,ds] of T){const n=por.get(i);if(n){n.D=ds;n.z=ds.map(d=>' '+norm(d[0]+' '+d[1])+' ').join('\n')}}}
 const tem=(z,t)=>{const k=raiz(t);return /\d/.test(t)?z.includes(' '+t+' '):k.length<4?z.includes(' '+t+' ')||z.includes(' '+k+'s '):z.includes(' '+k)};
@@ -35,7 +37,18 @@ function notaTermo(n,t){
   if(sin){let c=0;for(const s of sin)if(n.x.includes(' '+s+' '))c++;if(c)p=p?p+.5:1.5+Math.min(c,2)*.3}
   return p
 }
+// "entre aspas" = palavra ou frase exata
+const ASPAS=/["“”«»]([^"“”«»]+)["“”«»]/g;
+function exatas(q){const e=[];const resto=(q||'').replace(ASPAS,(m,a)=>{const x=norm(a);if(x)e.push(x);return ' '});return{e,resto}}
 function buscar(N,q,f={}){
+  const ex=exatas(q);
+  if(ex.e.length){
+    const em=(n,x)=>n.x.includes(' '+x+' ')||n.y.includes(' '+x+' ')||n.n===x,al=N.filter(n=>ex.e.every(x=>em(n,x)||(n.z&&n.z.includes(' '+x+' '))));
+    const r=buscar(al,ex.resto,f),fora=n=>ex.e.filter(x=>!em(n,x));
+    if(!r.w.length&&!f.ord)r.itens.sort((a,b)=>fora(a).length-fora(b).length);
+    for(const n of r.itens){const o=fora(n);if(o.length&&n.z){const l=n.z.split('\n'),i=l.findIndex(t=>o.every(x=>t.includes(' '+x+' ')));r.trecho.set(n.id,i<0?l.findIndex(t=>t.includes(' '+o[0]+' ')):i)}}
+    r.exatas=ex.e;return r
+  }
   const {num,ano,w,frase}=termos(q||'');
   const passa=n=>(!f.t||n.t===f.t)&&(!f.s||n.s.includes(f.s))&&(!f.de||n.a>=f.de)&&(!f.ate||n.a<=f.ate)&&(!f.vig||!n.R)&&(!f.res||n.res);
   let alvo=N.filter(passa),parcial=false;

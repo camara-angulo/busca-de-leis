@@ -8,9 +8,11 @@ import datetime, html, json, os, re, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 BASE = os.environ.get('SAPL', 'https://sapl.angulo.pr.leg.br')
-# Tipos incluídos: 1 Lei, 2 Lei Complementar, 3 Decreto Legislativo, 4 Resolução,
-# 6 Lei Orgânica, 7 Emenda à Lei Orgânica. Portarias (5) ficam de fora.
-TIPOS = {1, 2, 3, 4, 6, 7}
+# Tipos incluídos: 1 Lei, 2 Lei Complementar, 3 Decreto Legislativo, 4 Resolução, 5 Portaria,
+# 6 Lei Orgânica, 7 Emenda à Lei Orgânica.
+TIPOS = {1, 2, 3, 4, 5, 6, 7}
+# Normas que não entram, pelo id no SAPL (ex.: portaria com informação de saúde de servidor).
+FORA = {1258}
 VINCULOS = {1: 'A', 2: 'R', 4: 'R', 3: 'P'}  # altera, revoga, revoga por consolidação, revoga em parte
 AQUI = os.path.dirname(os.path.abspath(__file__))
 
@@ -113,11 +115,11 @@ def main():
 
     normas, agora = [], datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-3)))
     for n in sorted(brutas, key=lambda n: (n['data'], n['id']), reverse=True):
-        if pk(n['tipo']) not in TIPOS or n['esfera_federacao'] == 'F':
+        if pk(n['tipo']) not in TIPOS or n['esfera_federacao'] == 'F' or n['id'] in FORA:
             continue
         ano = n['ano'] if 1990 <= n['ano'] <= agora.year + 1 else int(n['data'][:4])
         o = {'id': n['id'], 't': pk(n['tipo']), 'n': n['numero'], 'a': ano, 'd': n['data'],
-             'e': sem_documentos(re.sub(r'\s+', ' ', n['ementa'] or '').strip()),
+             'e': sem_documentos(re.sub(r'\s+', ' ', html.unescape(n['ementa'] or '')).strip()),
              's': sorted(pk(a) for a in n['assuntos'] or []), 'ta': tas.get(n['id'], 0)}
         for k, v in sorted(vinc.get(n['id'], {}).items()):
             o[k] = sorted(v)
