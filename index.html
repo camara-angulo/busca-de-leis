@@ -21,6 +21,7 @@ mark{background:var(--marca);color:inherit;border-radius:2px}
 .topo small{font-size:14px;opacity:.9}
 h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
 .topo p{max-width:60ch}
+.rs .obs{font-size:14px;color:var(--soft);margin-top:8px}
 .topo .abr{font-size:15px;margin-top:8px;opacity:.95}.topo .abr a{color:#fff}
 #fb{display:flex;gap:8px;margin-top:22px;background:#fff;border-radius:10px;padding:6px}
 #q{flex:1;border:0;background:none;color:#10233b;font-size:clamp(17px,2.4vw,21px);padding:10px 12px;min-height:52px}
@@ -82,6 +83,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 <div class="anos"><label>De<select id="de"></select></label><label>Até<select id="ate"></select></label></div>
 <label>Ordem<select id="ord"><option value="">Mais relevantes</option><option value="novas">Mais novas</option><option value="antigas">Mais antigas</option></select></label>
 <label class="ck"><input type="checkbox" id="vig">Esconder as já revogadas</label>
+<label class="ck"><input type="checkbox" id="rs">Só com resumo simples</label>
 <button id="lp" type="button">Limpar tudo</button></div></details>
 <section aria-live="polite"><h2 id="cont">Carregando as normas…</h2><p id="av"></p><ol id="res"></ol><button id="mais" type="button" hidden>Mostrar mais</button></section>
 </main>
@@ -96,7 +98,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 <section class="serv"><div class="w"><h2>Serviços da Câmara</h2><ul id="sv"></ul></div></section>
 <footer class="pe"><div class="w">
 <p><b>Não encontrou?</b> Ligue (44) 3135-4085 ou escreva para administrativo@angulo.pr.leg.br. Atendimento das 8h às 11h30 e das 13h às 17h30. Rua Orlando Batista da Silveira, 1.</p>
-<p>Esta busca ajuda a localizar normas e não substitui o texto oficial publicado. Os avisos de revogação e alteração vêm das relações cadastradas no SAPL: a falta de aviso não garante que a norma esteja em vigor. Parte das normas antigas só é pesquisada pela ementa, porque o texto ainda não foi compilado. <span id="dt"></span></p>
+<p>Esta busca ajuda a localizar normas e não substitui o texto oficial publicado, nem mesmo onde há resumo. Os avisos de revogação e alteração vêm das relações cadastradas no SAPL: a falta de aviso não garante que a norma esteja em vigor. Parte das normas antigas só é pesquisada pela ementa, porque o texto ainda não foi compilado. <span id="dt"></span></p>
 </div></footer>
 <script src="motor.js"></script>
 <script>
@@ -146,9 +148,9 @@ function pedaco(t,w){
   return(i?'… ':'')+t.slice(i,f)+(f<t.length?' …':'')
 }
 const dentro=(n,k,w)=>k===undefined?'':`<p class="tr"><b>${esc(n.D[k][0]||'No texto')}</b> ${realce(pedaco(n.D[k][1],w),w)}</p>`;
-const simples=n=>n.res?`<div class="rs"><small>Resumo em linguagem simples, em conferência</small><p>${esc(n.res.r)}</p><details><summary>Pontos principais</summary><ul>${n.res.p.map(([a,b])=>`<li>${esc(a)} <span>(${esc(b)})</span></li>`).join('')}</ul></details></div>`:'';
+const simples=n=>n.res?`<div class="rs"><small>Resumo em linguagem simples</small><p>${esc(n.res.r)}</p><details><summary>Pontos principais</summary><ul>${n.res.p.map(([a,b])=>`<li>${esc(a)} <span>(${esc(b)})</span></li>`).join('')}</ul><p class="obs">O resumo não substitui o texto da lei. Valores e prazos podem ter sido atualizados: confirme no órgão responsável.</p></details></div>`:'';
 const item=(n,w,k)=>`<li><h3><a href="${url(n)}">${esc(nome(n))}</a></h3><div class="d">${esc(n.d.split('-').reverse().join('/'))}${n.f?' · Lei federal':''}${n.s.length?' · '+esc(n.s.map(a=>ASSUNTOS[a]).filter(Boolean).join(', ')):''}</div>${simples(n)}<p class="e${n.e===n.e.toUpperCase()?' cx':''}">${realce(n.e,w)}</p>${dentro(n,k,w)}${n.R?`<p class="st"><b>Revogada</b> por ${lista(n.R)}</p>`:''}${n.P?`<p class="st"><b>Revogada em parte</b> por ${lista(n.P)}</p>`:''}${n.A?`<p class="st">Alterada por ${lista(n.A)}</p>`:''}<div class="li"><a href="${url(n)}">Ver no SAPL</a>${n.ta?`<a href="${B}/ta/${n.ta}/text">Ler o texto</a>`:''}</div></li>`;
-const estado=()=>({q:$('q').value,s:$('s').value,t:$('t').value,de:$('de').value,ate:$('ate').value,ord:$('ord').value,vig:$('vig').checked});
+const estado=()=>({q:$('q').value,s:$('s').value,t:$('t').value,de:$('de').value,ate:$('ate').value,ord:$('ord').value,vig:$('vig').checked,res:$('rs').checked});
 function ver(){
   if(!N.length)return;
   const e=estado(),r=buscar(N,e.q,{s:+e.s,t:+e.t,de:+e.de,ate:+e.ate,ord:e.ord,vig:e.vig,res:e.res}),k=r.itens.length,q=e.q.trim();EX=r.exatas||[];
@@ -163,8 +165,8 @@ let tm;const novo=()=>{lim=20;ver()};
 $('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(novo,150)});
 $('fb').addEventListener('submit',e=>{e.preventDefault();novo();$('cont').scrollIntoView({block:'start'})});
 $('at').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;novo()}});
-for(const i of['s','t','de','ate','ord','vig'])$(i).addEventListener('change',novo);
-$('lp').addEventListener('click',()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=false;novo()});
+for(const i of['s','t','de','ate','ord','vig','rs'])$(i).addEventListener('change',novo);
+$('lp').addEventListener('click',()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=$('rs').checked=false;novo()});
 // Lista de um tema por endereço próprio: .../busca-de-leis/#ipam
 const limpar=()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=false};
 const ipam=()=>{limpar();$('s').value='25';novo();$('cont').scrollIntoView({block:'start'})};
@@ -181,10 +183,11 @@ async function inicio(d){
     N=preparar(await(await fetch('normas.json')).json());por=new Map(N.map(n=>[n.id,n]));atalhos();
     const cs={},ct={};N.forEach(n=>{ct[n.t]=(ct[n.t]||0)+1;n.s.forEach(a=>cs[a]=(cs[a]||0)+1)});
     const op=(c,m,z)=>`<option value="">${z}</option>`+Object.keys(c).filter(i=>m[i]).sort((a,b)=>m[a].localeCompare(m[b],'pt')).map(i=>`<option value="${i}">${m[i]} (${mil(c[i])})</option>`).join('');
+    try{juntarResumos(por,await(await fetch('resumos.json')).json())}catch(e){}
     $('s').innerHTML=op(cs,ASSUNTOS,'Todos os temas');$('t').innerHTML=op(ct,{...TIPOS,5:'Portaria da Câmara'},'Todos os tipos');
     const an=[...new Set(N.map(n=>n.a))].sort((a,b)=>b-a).map(a=>`<option>${a}</option>`).join('');
     $('de').innerHTML='<option value="">Início</option>'+[...new Set(N.map(n=>n.a))].sort((a,b)=>a-b).map(a=>`<option>${a}</option>`).join('');$('ate').innerHTML='<option value="">Hoje</option>'+an;
-    if(d&&d.q!==undefined){for(const i of['s','t','de','ate','ord'])$(i).value=d[i]||'';$('vig').checked=!!d.vig;if(!$('q').value)$('q').value=d.q}
+    if(d&&d.q!==undefined){for(const i of['s','t','de','ate','ord'])$(i).value=d[i]||'';$('vig').checked=!!d.vig;$('rs').checked=!!d.res;if(!$('q').value)$('q').value=d.q}
     carga='Carregando também o texto dos artigos…';ver();if(location.hash==='#ipam')ipam();textos();
   }catch(e){$('cont').textContent='Não foi possível carregar as normas';$('av').textContent='Recarregue a página. Se continuar, use a pesquisa do SAPL em sapl.angulo.pr.leg.br.'}
 }
