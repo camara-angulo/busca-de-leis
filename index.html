@@ -85,7 +85,7 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 <section class="serv"><div class="w"><h2>Serviços da Câmara</h2><ul id="sv"></ul></div></section>
 <footer class="pe"><div class="w">
 <p><b>Não encontrou?</b> Ligue (44) 3135-4085 ou escreva para administrativo@angulo.pr.leg.br. Atendimento das 8h às 11h30 e das 13h às 17h30. Rua Orlando Batista da Silveira, 1.</p>
-<p>Esta busca ajuda a localizar normas e não substitui o texto oficial publicado. Os avisos de revogação e alteração vêm das relações cadastradas no SAPL: a falta de aviso não garante que a norma esteja em vigor. Parte das normas antigas só é pesquisada pela ementa, porque o texto ainda não foi compilado. As portarias não estão nesta busca: consulte-as no SAPL. Dados do SAPL de 29/12/2026.</p>
+<p>Esta busca ajuda a localizar normas e não substitui o texto oficial publicado. Os avisos de revogação e alteração vêm das relações cadastradas no SAPL: a falta de aviso não garante que a norma esteja em vigor. Parte das normas antigas só é pesquisada pela ementa, porque o texto ainda não foi compilado. As portarias não estão nesta busca: consulte-as no SAPL. <span id="dt"></span></p>
 </div></footer>
 <script src="motor.js"></script>
 <script>
@@ -160,6 +160,7 @@ async function inicio(d){
     carga='Carregando também o texto dos artigos…';ver();textos();
   }catch(e){$('cont').textContent='Não foi possível carregar as normas';$('av').textContent='Recarregue a página. Se continuar, use a pesquisa do SAPL em sapl.angulo.pr.leg.br.'}
 }
+fetch('info.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{$('dt').textContent=`Dados do SAPL de ${d.data}.`}).catch(()=>{});
 window.claude?.hot?.snapshot(estado);
 if(window.claude?.hot?.ready)window.claude.hot.ready(inicio);else inicio(window.claude?.hot?.data);
 }
