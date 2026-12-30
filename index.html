@@ -106,7 +106,9 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 const $=i=>document.getElementById(i),B='https://sapl.angulo.pr.leg.br',C='https://www.angulo.pr.leg.br';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const mil=n=>n.toLocaleString('pt-BR'),numero=n=>/^\d+$/.test(n)?mil(+n):n;
-$('at').innerHTML=['IPTU','Coleta de lixo','Iluminação pública','Animais','Terreno baldio','Dengue','Feira livre','Conselho Tutelar'].map(x=>`<button type="button">${x}</button>`).join('');
+// Botões de busca comum: procuram a frase exata, no singular e no plural
+const PLURAL={'Terreno baldio':'Terrenos baldios','Feira livre':'Feiras livres'};
+$('at').innerHTML=['IPTU','Coleta de lixo','Iluminação pública','Animais','Terreno baldio','Dengue','Feira livre','Conselho Tutelar'].map(x=>`<button type="button" data-q="${esc(PLURAL[x]?`"${x}" ou "${PLURAL[x]}"`:`"${x}"`)}">${x}</button>`).join('');
 // Atalhos para as leis mais procuradas: [id da norma no SAPL, nome no botão]. Se uma lei for substituída, troque o id aqui.
 const DIRETO=[[1712,"Lei Orgânica"],[2377,"Estatuto dos Servidores"],[1785,"Plano Diretor"],[54,"Código Tributário"],[1791,"Código de Posturas"],[1790,"Código de Obras"],[1786,"Uso e Ocupação do Solo"],[1787,"Parcelamento do Solo"],[723,"Regimento Interno da Câmara"],[2538,"Código de Ética dos Vereadores"],[2376,"Plano de Cargos da Prefeitura"],[2370,"Plano de Cargos da Câmara"],[2375,"Plano de Cargos do Magistério"]];
 const atalhos=()=>{$('dir').innerHTML=DIRETO.map(([i,t])=>{const n=por.get(i);return `<a href="${B}${n&&n.ta?`/ta/${n.ta}/text`:`/norma/${i}`}">${t}</a>`}).join('')+'<button type="button" id="ipam">IPAM: todas as leis</button>'};
@@ -142,8 +144,8 @@ function realce(t,w){
 function pedaco(t,w){
   if(t.length<=330)return t;
   const ks=w.map(raiz),ps=[...t.matchAll(/[\p{L}\d.]+/gu)];
-  const e0=EX[0]&&EX[0].split(' ');
-  const a=e0?ps.find((m,i)=>e0.every((v,j)=>ps[i+j]&&norm(ps[i+j][0])===v)):ps.find(m=>{const x=norm(m[0]);return ks.some(k=>k.length>2?x.startsWith(k):x===k)}),c=a?a.index:0;
+  const es=EX.map(x=>x.split(' '));
+  const a=es.length?ps.find((m,i)=>es.some(e=>e.every((v,j)=>ps[i+j]&&norm(ps[i+j][0])===v))):ps.find(m=>{const x=norm(m[0]);return ks.some(k=>k.length>2?x.startsWith(k):x===k)}),c=a?a.index:0;
   let i=Math.max(0,c-120);if(i)i=t.indexOf(' ',i)+1;let f=Math.min(t.length,i+320);if(f<t.length)f=t.lastIndexOf(' ',f);
   return(i?'… ':'')+t.slice(i,f)+(f<t.length?' …':'')
 }
@@ -164,7 +166,7 @@ function ver(){
 let tm;const novo=()=>{lim=20;ver()};
 $('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(novo,150)});
 $('fb').addEventListener('submit',e=>{e.preventDefault();novo();$('cont').scrollIntoView({block:'start'})});
-$('at').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('q').value=b.textContent;novo()}});
+$('at').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('q').value=b.dataset.q;novo()}});
 for(const i of['s','t','de','ate','ord','vig','rs'])$(i).addEventListener('change',novo);
 $('lp').addEventListener('click',()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=$('rs').checked=false;novo()});
 // Lista de um tema por endereço próprio: .../busca-de-leis/#ipam

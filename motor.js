@@ -37,17 +37,17 @@ function notaTermo(n,t){
   if(sin){let c=0;for(const s of sin)if(n.x.includes(' '+s+' '))c++;if(c)p=p?p+.5:1.5+Math.min(c,2)*.3}
   return p
 }
-// "entre aspas" = palavra ou frase exata
+// "entre aspas" = palavra ou frase exata; "a" ou "b" = qualquer uma das duas
 const ASPAS=/["“”«»]([^"“”«»]+)["“”«»]/g;
-function exatas(q){const e=[];const resto=(q||'').replace(ASPAS,(m,a)=>{const x=norm(a);if(x)e.push(x);return ' '});return{e,resto}}
+function exatas(q){const e=[];let fim=-1;const s=q||'';const resto=s.replace(ASPAS,(m,a,i)=>{const x=norm(a),ou=fim>=0&&/^\s*ou\s*$/i.test(s.slice(fim,i));if(x){if(ou&&e.length)e[e.length-1].push(x);else e.push([x])}fim=i+m.length;return ' '});return{e,resto}}
 function buscar(N,q,f={}){
   const ex=exatas(q);
   if(ex.e.length){
-    const em=(n,x)=>n.x.includes(' '+x+' ')||n.y.includes(' '+x+' ')||n.n===x,al=N.filter(n=>ex.e.every(x=>em(n,x)||(n.z&&n.z.includes(' '+x+' '))));
+    const no=(t,g)=>g.some(x=>t.includes(' '+x+' ')),em=(n,g)=>no(n.x,g)||no(n.y,g)||g.includes(n.n),al=N.filter(n=>ex.e.every(g=>em(n,g)||(n.z&&no(n.z,g))));
     const r=buscar(al,ex.resto,f),fora=n=>ex.e.filter(x=>!em(n,x));
     if(!r.w.length&&!f.ord)r.itens.sort((a,b)=>fora(a).length-fora(b).length);
-    for(const n of r.itens){const o=fora(n);if(o.length&&n.z){const l=n.z.split('\n'),i=l.findIndex(t=>o.every(x=>t.includes(' '+x+' ')));r.trecho.set(n.id,i<0?l.findIndex(t=>t.includes(' '+o[0]+' ')):i)}}
-    r.exatas=ex.e;return r
+    for(const n of r.itens){const o=fora(n);if(o.length&&n.z){const l=n.z.split('\n'),i=l.findIndex(t=>o.every(g=>no(t,g)));r.trecho.set(n.id,i<0?l.findIndex(t=>no(t,o[0])):i)}}
+    r.exatas=ex.e.flat();return r
   }
   const {num,ano,w,frase}=termos(q||'');
   const passa=n=>(!f.t||n.t===f.t)&&(!f.s||n.s.includes(f.s))&&(!f.de||n.a>=f.de)&&(!f.ate||n.a<=f.ate)&&(!f.vig||!n.R)&&(!f.res||n.res);
