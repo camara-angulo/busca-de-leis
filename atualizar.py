@@ -62,7 +62,7 @@ def limpo(h):
 def sem_documentos(t):
     """Omite CPF e RG."""
     t = re.sub(r'(?i)(\bC\.?P\.?F\b[^\d\[]{0,25})\d[\d.,\-/ ]{7,}\d', r'\1[CPF omitido]', t)
-    t = re.sub(r'((?:\bR\.?\s?G\b|\b[Ii]dentidade\b|\bIDENTIDADE\b)[^\d\[]{0,30})\d[\d.,\- ]{4,}\d(-?[xX]\b)?',
+    t = re.sub(r'((?:\bR\.?\s?G\b|\b[Ii]dentidade\b|\bIDENTIDADE\b)[^\d\[]{0,30})\d[\d.,\- ]{3,}\d(-?[xX]\b)?',
                r'\1[omitido]', t)
     return re.sub(r'\b\d{3}\.\d{3}\.\d{3}[ \-/.]{1,3}\d{2}\b(?!/)', '[CPF omitido]', t)
 
