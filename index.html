@@ -163,15 +163,20 @@ function ver(){
   $('res').innerHTML=r.itens.slice(0,lim).map(n=>item(n,r.w,r.trecho.get(n.id))).join('');
   $('mais').hidden=k<=lim;$('mais').textContent=`Mostrar mais (faltam ${mil(k-lim)})`;
 }
+// Desce até os resultados. Dentro do site da Câmara a página fica num quadro alto,
+// então o título dos resultados vai para o topo da parte do quadro que está à vista.
+const descer=()=>{const io=new IntersectionObserver(([v])=>{io.disconnect();
+  const y=self!==top&&v.isIntersecting?Math.max(0,v.intersectionRect.top):0;
+  scrollBy({top:$('cont').getBoundingClientRect().top-y-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});io.observe(document.body)};
 let tm;const novo=()=>{lim=20;ver()};
 $('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(novo,150)});
-$('fb').addEventListener('submit',e=>{e.preventDefault();novo();$('cont').scrollIntoView({block:'start'})});
-$('at').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('q').value=b.dataset.q;novo()}});
+$('fb').addEventListener('submit',e=>{e.preventDefault();novo();descer()});
+$('at').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('q').value=b.dataset.q;novo();descer()}});
 for(const i of['s','t','de','ate','ord','vig','rs'])$(i).addEventListener('change',novo);
 $('lp').addEventListener('click',()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=$('rs').checked=false;novo()});
 // Lista de um tema por endereço próprio: .../busca-de-leis/#ipam
 const limpar=()=>{for(const i of['q','s','t','de','ate','ord'])$(i).value='';$('vig').checked=false};
-const ipam=()=>{limpar();$('s').value='25';novo();$('cont').scrollIntoView({block:'start'})};
+const ipam=()=>{limpar();$('s').value='25';novo();descer()};
 $('dir').addEventListener('click',e=>{if(e.target.id==='ipam'){try{history.replaceState(null,'','#ipam')}catch(x){}ipam()}});
 addEventListener('hashchange',()=>{if(location.hash==='#ipam')ipam()});
 $('mais').addEventListener('click',()=>{lim+=20;ver()});
