@@ -19,7 +19,7 @@ function melhor(n,w,frase){
   return [bi,bc]
 }
 // Resumos em linguagem simples (resumos.json): também entram na busca
-function juntarResumos(por,L){for(const o of L){const n=por.get(o.id);if(n){n.res=o;n.y+=norm(o.r+' '+o.p.map(x=>x[0]).join(' ')+' '+(o.k||''))+' '}}}
+function juntarResumos(por,L){for(const o of L){const n=por.get(o.id);if(n){n.res=o;n.v=' '+norm(o.r+' '+o.p.map(x=>x[0]).join(' '))+' ';n.y+=norm(o.r+' '+o.p.map(x=>x[0]).join(' ')+' '+(o.k||''))+' '}}}
 function termos(q){
   const m=q.match(/(\d[\d.]*)\s*\/\s*(\d{4})/);
   let num=null,ano=null,r=q;
@@ -37,13 +37,13 @@ function notaTermo(n,t){
   if(sin){let c=0;for(const s of sin)if(n.x.includes(' '+s+' '))c++;if(c)p=p?p+.5:1.5+Math.min(c,2)*.3}
   return p
 }
-// "entre aspas" = palavra ou frase exata; "a" ou "b" = qualquer uma das duas
+// "entre aspas" = palavra ou frase exata; "a" ou "b" = qualquer uma das duas. Vale só o que está escrito na ementa, no texto ou no resumo (o tema não conta)
 const ASPAS=/["“”«»]([^"“”«»]+)["“”«»]/g;
 function exatas(q){const e=[];let fim=-1;const s=q||'';const resto=s.replace(ASPAS,(m,a,i)=>{const x=norm(a),ou=fim>=0&&/^\s*ou\s*$/i.test(s.slice(fim,i));if(x){if(ou&&e.length)e[e.length-1].push(x);else e.push([x])}fim=i+m.length;return ' '});return{e,resto}}
 function buscar(N,q,f={}){
   const ex=exatas(q);
   if(ex.e.length){
-    const no=(t,g)=>g.some(x=>t.includes(' '+x+' ')),em=(n,g)=>no(n.x,g)||no(n.y,g)||g.includes(n.n),al=N.filter(n=>ex.e.every(g=>em(n,g)||(n.z&&no(n.z,g))));
+    const no=(t,g)=>g.some(x=>t.includes(' '+x+' ')),em=(n,g)=>no(n.x,g)||(n.v&&no(n.v,g))||g.includes(n.n),al=N.filter(n=>ex.e.every(g=>em(n,g)||(n.z&&no(n.z,g))));
     const r=buscar(al,ex.resto,f),fora=n=>ex.e.filter(x=>!em(n,x));
     if(!r.w.length&&!f.ord)r.itens.sort((a,b)=>fora(a).length-fora(b).length);
     for(const n of r.itens){const o=fora(n);if(o.length&&n.z){const l=n.z.split('\n'),i=l.findIndex(t=>o.every(g=>no(t,g)));r.trecho.set(n.id,i<0?l.findIndex(t=>no(t,o[0])):i)}}
