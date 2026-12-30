@@ -38,6 +38,46 @@ h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:6px 0 10px;text-wrap:b
 #dir button:hover{background:#ffe58a}
 @media(max-width:600px){#dir{display:grid;grid-template-columns:1fr 1fr}#dir a{display:flex;align-items:center;font-size:14.5px;line-height:1.25;padding:8px 12px}}
 </style>
+<style>
+.barra{display:none;background:#1a3a64;color:#fff}
+.tl .barra{display:block}.tl .topo small{display:none}
+.barra .w{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:10px}
+.marca{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:700;font-size:19px;line-height:1.2;margin-inline-end:auto}
+.marca img{width:60px;height:60px;flex:none;background:#fff;border-radius:50%;padding:7px;object-fit:contain}.marca span{display:block;font-weight:400;font-size:14px}
+.volta{white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:7px;background:#fff;color:#1a3a64;font-weight:700;font-size:15px;text-decoration:none}
+.volta:hover{background:#ffe58a}
+.acess{display:flex;gap:6px}
+.acess button{min-width:44px;border:1px solid #ffffff80;border-radius:7px;background:none;color:#fff;padding:0 10px;font-size:15px;font-weight:600}
+.acess button:hover{background:#ffffff22}.acess button[aria-pressed=true]{background:#fff;color:#1a3a64}
+@media(max-width:600px){.marca{font-size:17px;flex:1 0 100%}.marca img{width:52px;height:52px}.volta{flex:1;justify-content:center;padding:0 10px}.volta .lg{display:none}.barra .w{gap:10px}}
+.alto{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#fff;--azul:#000;--link:#ff0;--linha:#fff;--zona:#000;--marca:#ff0;--rev:#ffb3ad}
+.alto .barra{background:#000;border-bottom:1px solid #fff}.alto mark{color:#000}.alto .topo,.alto .pe{border-bottom:1px solid #fff}
+.alto .abr a,.alto .pe a{color:#ff0}.alto #dir a,.alto .volta{background:#000;color:#ff0;border:1px solid #ff0}.alto #at button{border-color:#fff}
+.alto .tr{border:1px solid #fff}
+</style>
+<script>if(self===top)document.documentElement.classList.add('tl')</script>
+<div class="barra"><div class="w">
+<a class="marca" href="https://www.angulo.pr.leg.br/" target="_self"><img src="https://www.angulo.pr.leg.br/logo.png" alt="" width="60" height="60" onerror="this.remove()"><div>Câmara Municipal de Ângulo<span>Estado do Paraná</span></div></a>
+<div class="acess" role="group" aria-label="Acessibilidade"><button type="button" data-z="-1" aria-label="Diminuir a letra">A−</button><button type="button" data-z="0" aria-label="Letra normal">A</button><button type="button" data-z="1" aria-label="Aumentar a letra">A+</button><button type="button" id="ctr" aria-pressed="false">Contraste</button></div>
+<a class="volta" aria-label="Voltar ao site da Câmara" href="https://www.angulo.pr.leg.br/" target="_self"><span aria-hidden="true">←</span><span>Voltar<span class="lg"> ao site da Câmara</span></span></a>
+</div></div>
+<script>
+// Barra da Câmara: só aparece quando a busca abre em tela inteira (fora do quadro do site)
+if(self===top){
+const R=document.documentElement,Z=[.9,1,1.15,1.3,1.5],le=k=>{try{return localStorage.getItem(k)}catch{}},gr=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let z=+(le('letra')??1);if(!Z[z])z=1;
+const letra=()=>{R.style.zoom=Z[z];gr('letra',z)},ctr=document.getElementById('ctr');
+const alto=v=>{R.classList.toggle('alto',v);ctr.setAttribute('aria-pressed',v);gr('contraste',v?1:'')};
+letra();alto(!!le('contraste'));
+ctr.onclick=()=>alto(!R.classList.contains('alto'));
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const d=+b.dataset.z;z=d?Math.min(Z.length-1,Math.max(0,z+d)):1;letra()});
+// VLibras (tradução para Libras, do Governo Federal)
+addEventListener('load',()=>{
+  document.body.insertAdjacentHTML('beforeend','<div vw class="enabled"><div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>');
+  const s=document.createElement('script');s.src='https://vlibras.gov.br/app/vlibras-plugin.js';
+  s.onload=()=>{const a=window.onload;new window.VLibras.Widget('https://vlibras.gov.br/app');if(window.onload&&window.onload!==a)window.onload()};document.body.append(s)});
+}
+</script>
 <header class="topo"><div class="w">
 <small>Câmara Municipal de Ângulo, Paraná</small>
 <h1>O que você procura nas leis de Ângulo?</h1>
