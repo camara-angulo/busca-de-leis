@@ -64,7 +64,10 @@ def sem_documentos(t):
     t = re.sub(r'(?i)(\bC\.?P\.?F\b[^\d\[]{0,25})\d[\d.,\-/ ]{7,}\d', r'\1[CPF omitido]', t)
     t = re.sub(r'((?:\bR\.?\s?G\b|\b[Ii]dentidade\b|\bIDENTIDADE\b)[^\d\[]{0,30})\d[\d.,\- ]{3,}\d(-?[xX]\b)?',
                r'\1[omitido]', t)
-    return re.sub(r'\b\d{3}\.\d{3}\.\d{3}[ \-/.]{1,3}\d{2}\b(?!/)', '[CPF omitido]', t)
+    t = re.sub(r'\b\d{3}\.\d{3}\.\d{3}[ \-/.]{1,3}\d{2}\b(?!/)', '[CPF omitido]', t)
+    if re.search(r'(?i)\bDOC[. ]*IDENT', t):  # listas de concurso com o número do documento em coluna
+        t = re.sub(r'\b\d{1,2}[.,]\d{3}[.,]\d{3}(?:[\-.][\dxX])?(?!\d)', '[omitido]', t)
+    return re.sub(r'\b\d{1,2}\.\d{3}\.\d{3}-[\dxX]\b', '[omitido]', t)
 
 
 def dispositivos(ta):
